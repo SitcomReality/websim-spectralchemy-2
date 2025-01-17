@@ -1,0 +1,58 @@
+<html>
+<head>
+  <title>Spectralchemy</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Main game container -->
+  <div id="game-container">
+    <!-- New game panel overlay -->
+    <div id="new-game-panel" class="panel">
+      <h2>New Game</h2>
+      <div class="settings">
+        <label>
+          Maximum Score:
+          <input type="number" id="max-score" value="10000" min="1000" step="1000">
+        </label>
+        <label>
+          Flask Capacity (mL):
+          <input type="number" id="flask-capacity" value="100" min="50" max="200" step="10">
+        </label>
+      </div>
+      <button id="start-game">Start Game</button>
+    </div>
+
+    <!-- Target mixtures display -->
+    <div id="targets-display"></div>
+
+    <!-- Main gameplay area -->
+    <div id="gameplay-area">
+      <!-- Player areas will be dynamically inserted here -->
+    </div>
+
+    <!-- Current ingredient offering -->
+    <div id="ingredient-offering">
+      <div class="ingredients-container">
+        <!-- Ingredient slots will be dynamically filled -->
+      </div>
+      <button id="shuffle-button">Shuffle</button>
+    </div>
+  </div>
+
+  <!-- Developer's notes panel -->
+  <div id="dev-notes">
+    <h4>Coming Soon:</h4>
+    <ul>
+      <li>Implement basic flask visualization with liquid animation</li>
+      <li>Add particle system for bubbles and effects</li>
+      <li>Develop core color mixing mechanics</li>
+      <li>Create initial set of artifacts and their effects</li>
+      <li>Build basic shop interface and trait system</li>
+    </ul>
+  </div>
+
+  <!-- Load scripts -->
+  <script type="module" src="js/main.js"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>
