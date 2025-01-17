@@ -81,7 +81,7 @@ export class Potion {
     let weightedL = 0;
 
     this.ingredients.forEach(ingredient => {
-      const volume = ingredient.volume;
+      const volume = ingredient.volume || 5; // default to 5mL for artifacts and spectral infusions
       totalVolume += volume;
 
       // Handle hue calculation specially to account for color wheel wrapping
@@ -110,7 +110,7 @@ export class Potion {
       case 'timeWarp':
         if (this.ingredients.length > 0) {
           const lastIngredient = this.ingredients.pop();
-          this.currentVolume -= lastIngredient.volume;
+          this.currentVolume -= lastIngredient.volume || 5; // default to 5mL for artifacts and spectral infusions
           this.recalculateColor();
         }
         break;
@@ -122,25 +122,46 @@ export class Potion {
   }
 
   applySpectralInfusionEffect(infusion) {
-    if (infusion.effects.hue) {
-      this.color.h = infusion.effects.hue.type === 'set' 
-        ? infusion.effects.hue.value 
-        : (this.color.h * infusion.effects.hue.multiplier) % 360;
-    }
-    if (infusion.effects.saturation) {
-      this.color.s = Math.max(0, Math.min(100, 
-        infusion.effects.saturation.type === 'set'
-          ? infusion.effects.saturation.value
-          : this.color.s * infusion.effects.saturation.multiplier
-      ));
-    }
-    if (infusion.effects.luminance) {
-      this.color.l = Math.max(0, Math.min(100,
-        infusion.effects.luminance.type === 'set'
-          ? infusion.effects.luminance.value
-          : this.color.l * infusion.effects.luminance.multiplier
-      ));
-    }
+    infusion.effects.forEach(effect => {
+      switch(effect.type) {
+        case 'hue':
+          if (effect.operation === 'set') {
+            this.color.h = effect.value;
+          } else {
+            this.color.h = (this.color.h * effect.multiplier) % 360;
+          }
+          break;
+        case 'saturation':
+          if (effect.operation === 'set') {
+            this.color.s = effect.value;
+          } else {
+            this.color.s = Math.max(0, Math.min(100, 
+              this.color.s * effect.multiplier));
+          }
+          break;
+        case 'luminance':
+          if (effect.operation === 'set') {
+            this.color.l = effect.value;
+          } else {
+            this.color.l = Math.max(0, Math.min(100, 
+              this.color.l * effect.multiplier));
+          }
+          break;
+      }
+    });
+  }
+
+  getVolume() {
+    return this.currentVolume;
+  }
+
+  getRemainingCapacity() {
+    return this.capacity - this.currentVolume;
+  }
+
+  canAddIngredient(ingredient) {
+    const volume = ingredient.type === 'essence' ? ingredient.volume : 5;
+    return this.canAddVolume(volume);
   }
 
   getState() {

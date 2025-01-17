@@ -5,7 +5,7 @@
  * - Handle ingredient selection
  * - Manage ingredient animations
  */
-export class IngredientOfferingDisplay {
+export class IngredientOffering {
   constructor(container, gameEngine) {
     this.container = container;
     this.gameEngine = gameEngine;
@@ -24,18 +24,18 @@ export class IngredientOfferingDisplay {
         `).join('')}
       </div>
       <button class="shuffle-button">
-        <svg viewBox="0 0 24 24" class="shuffle-icon">
-          <path d="M17 17H8.4l1.4-1.4L8.4 14l-4 4 4 4 1.4-1.4L8.4 19H17v-2zm0-12v2H8.4l1.4-1.4L8.4 4l-4 4 4 4 1.4-1.4L8.4 9H17z"/>
+        <svg class="shuffle-icon" viewBox="0 0 24 24">
+          <path d="M16 17.01V10h-2v7.01h-3L15 21l4-3.99h-3zM9 3L5 6.99h3V14h2V6.99h3L9 3z"/>
         </svg>
         Shuffle
       </button>
     `;
 
-    this.initializeEventListeners();
+    this.attachEventListeners();
   }
 
-  initializeEventListeners() {
-    this.container.addEventListener('click', (e) => {
+  attachEventListeners() {
+    this.container.addEventListener('click', e => {
       const slot = e.target.closest('.ingredient-slot');
       if (slot) {
         const index = parseInt(slot.dataset.slot);
@@ -47,7 +47,8 @@ export class IngredientOfferingDisplay {
       }
     });
 
-    this.container.addEventListener('mouseover', (e) => {
+    // Preview hover effects
+    this.container.addEventListener('mouseover', e => {
       const slot = e.target.closest('.ingredient-slot');
       if (slot) {
         const index = parseInt(slot.dataset.slot);
@@ -55,9 +56,8 @@ export class IngredientOfferingDisplay {
       }
     });
 
-    this.container.addEventListener('mouseout', (e) => {
-      const slot = e.target.closest('.ingredient-slot');
-      if (slot) {
+    this.container.addEventListener('mouseout', e => {
+      if (e.target.closest('.ingredient-slot')) {
         this.handleIngredientHoverEnd();
       }
     });
@@ -70,43 +70,55 @@ export class IngredientOfferingDisplay {
       const preview = slot.querySelector('.ingredient-preview');
       const info = slot.querySelector('.ingredient-info');
       
-      preview.style.backgroundColor = this.getIngredientColor(ingredient);
-      info.innerHTML = this.getIngredientInfo(ingredient);
-      
-      // Update classes based on ingredient type
+      this.updateSlot(preview, info, ingredient);
       slot.className = `ingredient-slot ${ingredient.type}`;
     });
   }
 
-  getIngredientColor(ingredient) {
-    if (ingredient.type === 'essence') {
-      return `hsl(${ingredient.color.h}, ${ingredient.color.s}%, ${ingredient.color.l}%)`;
+  updateSlot(preview, info, ingredient) {
+    switch(ingredient.type) {
+      case 'essence':
+        preview.style.backgroundColor = 
+          `hsl(${ingredient.color.h}, ${ingredient.color.s}%, ${ingredient.color.l}%)`;
+        info.innerHTML = `
+          <div>${ingredient.volume}mL</div>
+          <div>H:${Math.round(ingredient.color.h)} 
+               S:${Math.round(ingredient.color.s)} 
+               L:${Math.round(ingredient.color.l)}</div>
+        `;
+        break;
+      
+      case 'artifact':
+        preview.innerHTML = this.getArtifactSvg(ingredient);
+        info.innerHTML = `
+          <div>${ingredient.name}</div>
+          <div>${ingredient.description}</div>
+        `;
+        break;
+      
+      case 'spectralInfusion':
+        preview.style.background = 
+          'linear-gradient(45deg, rgba(255,255,255,0.1), rgba(255,255,255,0.3))';
+        info.innerHTML = `
+          <div>${ingredient.name}</div>
+          <div>${ingredient.effectDescription}</div>
+        `;
+        break;
     }
-    return '#888'; // Default for artifacts/infusions
   }
 
-  getIngredientInfo(ingredient) {
-    switch (ingredient.type) {
-      case 'essence':
-        return `
-          <div class="ingredient-volume">${ingredient.volume}mL</div>
-          <div class="ingredient-hsl">
-            H:${Math.round(ingredient.color.h)}
-            S:${Math.round(ingredient.color.s)}
-            L:${Math.round(ingredient.color.l)}
-          </div>
-        `;
-      case 'artifact':
-        return `
-          <div class="ingredient-name">${ingredient.name}</div>
-          <div class="ingredient-description">${ingredient.description}</div>
-        `;
-      case 'spectralInfusion':
-        return `
-          <div class="ingredient-name">${ingredient.name}</div>
-          <div class="ingredient-effect">${ingredient.effectDescription}</div>
-        `;
-    }
+  getArtifactSvg(artifact) {
+    // Return SVG icon based on artifact type
+    const icons = {
+      chameleon: `<svg viewBox="0 0 24 24">
+        <path d="M12 3A9 9 0 0 0 3 12a9 9 0 0 0 9 9 9 9 0 0 0 9-9 9 9 0 0 0-9-9"/>
+      </svg>`,
+      amplifier: `<svg viewBox="0 0 24 24">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.8-1-3.3-2.5-4v8c1.5-.7 2.5-2.2 2.5-4"/>
+      </svg>`,
+      // Add more artifact icons...
+    };
+    return icons[artifact.id] || '';
   }
 
   handleIngredientSelect(index) {
@@ -118,12 +130,10 @@ export class IngredientOfferingDisplay {
   }
 
   handleIngredientHover(index) {
-    // Trigger preview in flask
     this.gameEngine.previewIngredient(index);
   }
 
   handleIngredientHoverEnd() {
-    // Clear preview
     this.gameEngine.clearPreview();
   }
 }
